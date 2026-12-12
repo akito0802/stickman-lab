@@ -1,0 +1,29 @@
+name: Vault room checks
+on:
+  push:
+    branches: [main, 'codex/vault-quality-*']
+    paths: ['index.html', 'assets/vault/**', 'tests/vault27.cjs', '.github/workflows/vault-room-check.yml']
+  pull_request:
+    paths: ['index.html', 'assets/vault/**', 'tests/vault27.cjs', '.github/workflows/vault-room-check.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: mcr.microsoft.com/playwright:v1.58.2-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install browser harness
+        run: npm install --no-save --ignore-scripts playwright@1.58.2
+      - name: Exercise room and save compatibility
+        run: node tests/vault27.cjs
+      - name: Upload actual game screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vault-room-checks
+          path: test-results/
+          retention-days: 7
