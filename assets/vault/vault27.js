@@ -215,10 +215,10 @@ window.StickmanVault27 = (() => {
       });
     }
     ctx.restore();
-    ui.level.textContent='RAVEN  /  LV.'+stats.level;
+    const levelText='RAVEN  /  LV.'+stats.level;if(ui.level.textContent!==levelText)ui.level.textContent=levelText;
     const values=[[stats.hp,stats.maxHP],[stats.stamina,100]];
-    values.forEach(([value,max],i)=>{ui.bars[i].fill.style.width=Math.max(0,Math.min(100,value/max*100))+'%';ui.bars[i].text.textContent=Math.ceil(value)+' / '+max;});
-    ui.progress.textContent=(h?state(h).verified.length:0)+' / 3';
+    values.forEach(([value,max],i)=>{const width=Math.max(0,Math.min(100,value/max*100))+'%',text=Math.ceil(value)+' / '+max;if(ui.bars[i].fill.style.width!==width)ui.bars[i].fill.style.width=width;if(ui.bars[i].text.textContent!==text)ui.bars[i].text.textContent=text;});
+    const progress=(h?state(h).verified.length:0)+' / 3';if(ui.progress.textContent!==progress)ui.progress.textContent=progress;
     ui.notice.hidden=time>noticeUntil;
   }
   function shadow(ctx,actorX,actorY) {

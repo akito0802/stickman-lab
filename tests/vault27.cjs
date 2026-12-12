@@ -11,7 +11,7 @@ fs.mkdirSync(out,{recursive:true});
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const [i,m] of [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].entries())new vm.Script(m[1],{filename:'inline-'+i});
 new vm.Script(fs.readFileSync(path.join(root,'assets/vault/vault27.js'),'utf8'));
-let before='';try{before=execFileSync('git',['show','ff3ce9e:index.html'],{cwd:root,encoding:'utf8'});}catch{}
+let before='';try{before=execFileSync('git',['-c','safe.directory='+root,'show','ff3ce9e:index.html'],{cwd:root,encoding:'utf8'});}catch{}
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
   const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
@@ -58,6 +58,10 @@ async function inspect(page,i){
   await page.screenshot({path:path.join(out,'vault-desktop.png')});
   await page.locator('#battleCanvas').screenshot({path:path.join(out,'vault-gameplay.png')});
   results.push('High-resolution room loads; all three bays share one camera.');
+  await page.locator('.vault27-menu').click();
+  assert.equal(await page.locator('#edenOverlay').isVisible(),true);
+  await page.locator('#edenResume').click();
+  assert.equal(await page.evaluate(()=>!!edenPausedAt),false);
   const start=await page.evaluate(()=>x);
   await page.keyboard.down('ArrowRight');await page.waitForTimeout(420);await page.keyboard.up('ArrowRight');
   assert.ok(await page.evaluate(()=>x)>start+12,'keyboard movement');
